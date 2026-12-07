@@ -15,8 +15,12 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 // Start from a clean output directory so a second run writes the same
-// bytes as the first, with nothing stale left behind.
-rmSync(out, { recursive: true, force: true });
+// bytes as the first, with nothing stale left behind. Only the children
+// this program writes are removed — never the output directory itself:
+// in the grader /output may be a mount point, and removing it fails.
+rmSync(join(out, 'game'), { recursive: true, force: true });
+rmSync(join(out, 'screenshots'), { recursive: true, force: true });
+rmSync(join(out, 'dossier.json'), { force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
